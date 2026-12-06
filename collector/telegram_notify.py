@@ -110,6 +110,11 @@ def qualifies(x):
     title=str(x.get("title") or "")
     if not P911.search(title) or RISK.search(title) or WANTED.search(title):return False
     if OTHER_MODEL.search(title) and not NINE11.search(title):return False
+    # Fresh only: a car from an old email is probably sold or deleted already.
+    try:
+        age=datetime.now(timezone.utc)-datetime.fromisoformat(str(x.get("email_date")))
+        if age.total_seconds()>3*86400:return False
+    except (TypeError,ValueError):return False
     year,price=x.get("year"),x.get("price")
     try:
         if year is not None and not 1965<=int(year)<=1997:return False

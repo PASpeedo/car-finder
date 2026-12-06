@@ -63,6 +63,8 @@ def classify(item):
         x["status"]="excluded_wanted_ad";return x
     if OTHER_MODEL.search(title+" "+slug_words(url)) and not NINE11.search(title+" "+slug_words(url)):
         x["status"]="excluded_other_model";return x
+    if not PORSCHE.search(text) and not NINE11.search(title+" "+slug_words(url)):
+        x["status"]="excluded_not_porsche";return x
     if PARTS.search(title):
         x["status"]="excluded_parts";return x
     if year is not None and not MODEL_YEAR[0]<=int(year)<=MODEL_YEAR[1]:

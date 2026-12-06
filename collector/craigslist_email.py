@@ -71,6 +71,10 @@ def parse_email(raw):
     # Craigslist alerts from the craigslist.org domain only, no forwarded messages.
     if not re.search(r'@(?:[a-z0-9-]+\.)?craigslist\.org\b',sender):return []
     subject=str(make_header(decode_header(msg.get("Subject",""))))
+    try:
+        from email.utils import parsedate_to_datetime
+        email_date=parsedate_to_datetime(msg.get("Date","")).astimezone(timezone.utc).isoformat()
+    except Exception:email_date=None
     results={}
     for kind,body in decode_text(msg):
         if kind=="text/html":
@@ -91,7 +95,7 @@ def parse_email(raw):
                 title=words[:160] if words else subject[:160]
             valid_photo=clean_photo(photo)
             if key not in results:
-                results[key]={"url":key,"title":title,"source":"craigslist-email","first_seen":datetime.now(timezone.utc).isoformat()}
+                results[key]={"url":key,"title":title,"source":"craigslist-email","first_seen":datetime.now(timezone.utc).isoformat(),"email_date":email_date}
             elif len(title)>len(results[key]["title"]):
                 results[key]["title"]=title
             if valid_photo and not results[key].get("image_url"):
@@ -184,6 +188,8 @@ def main():
                             history.append({"price":new_price,"seen":datetime.now(timezone.utc).isoformat()})
                             old["price"]=new_price
                             old["price_dropped"]=previous is not None and new_price<previous
+                        if candidate.get("email_date") and (not old.get("email_date") or candidate["email_date"]<old["email_date"]):
+                            old["email_date"]=candidate["email_date"]
                         original_seen=old.get("first_seen")
                         saved_history=old.get("price_history",[])
                         was_drop=old.get("price_dropped",False)

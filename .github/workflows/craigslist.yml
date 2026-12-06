@@ -1,23 +1,26 @@
 name: Craigslist deal intake
-# Free email alerts; every actual workflow failure triggers immediate Telegram error notice.
+# Runs in back-to-back "shifts". Each shift checks every 10 minutes for ~5.5 hours,
+# then starts the next shift. The hourly schedule is only a backup that restarts
+# the chain if it ever stops (GitHub schedules are best-effort).
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
       - '.github/workflows/craigslist.yml'
+      - 'collector/**'
   schedule:
-    # Ten-minute offset avoids high-load quarter-hour/top-of-hour scheduling.
-    # GitHub schedules are best-effort and may still delay or skip runs.
-    - cron: '7,17,27,37,47,57 * * * *'
+    - cron: '23 * * * *'
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: craigslist-deal-intake
   cancel-in-progress: false
 jobs:
   import-alerts:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,29 +33,22 @@ jobs:
           python -c "from pathlib import Path; s=Path('index.html').read_text(); Path('/tmp/porsche-hunter.js').write_text(s.split('<script>',1)[1].split('</script>',1)[0])"
           node --check /tmp/porsche-hunter.js
           node --check sw.js
-      - name: Import official Craigslist saved-search emails
+      - name: Check every 10 minutes for this shift
+        id: loop
         env:
           CL_IMAP_USER: ${{ secrets.CL_IMAP_USER }}
           CL_IMAP_APP_PASSWORD: ${{ secrets.CL_IMAP_APP_PASSWORD }}
           CL_IMAP_HOST: ${{ vars.CL_IMAP_HOST || 'imap.gmail.com' }}
-        run: python collector/craigslist_email.py
-      # Debugging prints bot username and pending-update count, never bot credentials.
-      - name: Send Telegram lock screen alerts
-        env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python collector/telegram_notify.py
-      - name: Publish candidate URLs only when changed
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add deals.json telegram_state.json collector_status.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Update Craigslist candidate feed"
-            git push
-          fi
-
-      - name: Warn via Telegram immediately on ANY workflow step failure
+        run: bash collector/loop.sh
+      - name: Start the next shift
+        # Only chain if the shift actually ran, so a broken setup can't loop fast.
+        if: ${{ !cancelled() && steps.loop.outcome != 'skipped' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run craigslist.yml --ref main --repo "$GITHUB_REPOSITORY"
+      - name: Warn via Telegram on a setup failure
         if: failure()
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

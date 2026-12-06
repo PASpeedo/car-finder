@@ -62,3 +62,9 @@ class CleanupTests(unittest.TestCase):
         a=listing_key("https://www.craigslist.org/view/d/seattle-1977-porsche-911s-targa-classic/f7G2mCcgT5qVsv5khyEJJx")
         b=listing_key("https://www.craigslist.org/view/d/seattle-1977-porsche-911s-targa-classic/kDUQXVMTjuRcRStiu4jnij")
         self.assertEqual(a,b)
+
+
+class NotPorscheTests(unittest.TestCase):
+    def test_jeep_excluded(self):
+        from rules import classify
+        self.assertEqual(classify({"title":"1993 JEEP WRANGLER SE 4X4","url":"https://www.craigslist.org/view/d/el-cajon-1993-jeep-wrangler-se-4x4-yj/3tdaXcKGTrVhd5e4U2FZ9u"})["status"],"excluded_not_porsche")
