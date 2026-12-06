@@ -1,8 +1,8 @@
 {
-  "last_checked_utc": "2026-12-06T18:37:58.584386+00:00",
-  "previous_checked_utc": "2026-12-06T11:19:00.685769+00:00",
-  "gap_minutes_since_previous": 439.0,
-  "records": 23,
+  "last_checked_utc": "2026-12-06T18:39:32.205770+00:00",
+  "previous_checked_utc": "2026-12-06T18:37:58.584386+00:00",
+  "gap_minutes_since_previous": 1.6,
+  "records": 11,
   "emails_scanned": 29,
   "candidate_links_extracted": 91,
   "craigslist_urls_in_email_bodies": 654,
@@ -17,6 +17,6 @@
     "dealer_category": 0,
     "non_listing": 290
   },
-  "review_candidates": 7,
+  "review_candidates": 1,
   "source": "Craigslist saved-search email"
 }
