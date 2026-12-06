@@ -244,5 +244,25 @@
       "median_sold_price": null,
       "discount_pct": null
     }
+  },
+  {
+    "url": "https://www.craigslist.org/view/d/windsor-porsche-na/izGi6mX59s1MrbXf8ohKfD",
+    "title": "Porsche 944 (1988 NA)",
+    "source": "craigslist-email",
+    "first_seen": "2026-12-06T22:30:03.133773+00:00",
+    "email_date": "2026-12-06T22:24:44+00:00",
+    "image_url": "https://images.craigslist.org/00A0A_8ctBVmnhrer_0t20CI_300x300.jpg",
+    "year": 1988,
+    "price": null,
+    "score": 0,
+    "flags": [],
+    "source_confidence": "email_only",
+    "status": "excluded_other_model",
+    "market_assessment": {
+      "status": "insufficient_vehicle_match",
+      "comps": 0,
+      "median_sold_price": null,
+      "discount_pct": null
+    }
   }
 ]
