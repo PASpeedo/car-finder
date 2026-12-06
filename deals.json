@@ -197,7 +197,9 @@
       "comps": 0,
       "median_sold_price": null,
       "discount_pct": null
-    }
+    },
+    "price_history": [],
+    "price_dropped": false
   },
   {
     "url": "https://www.craigslist.org/view/d/el-cajon-1993-jeep-wrangler-se-4x4-yj/3tdaXcKGTrVhd5e4U2FZ9u",
