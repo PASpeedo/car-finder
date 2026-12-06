@@ -17,7 +17,7 @@ class RulesTests(unittest.TestCase):
         a=classify(listing("Porsche 911 1984 $19,000 dealer fees apply"))
         self.assertEqual(a["status"],"excluded_dealer")
     def test_out_of_budget(self):
-        self.assertEqual(classify(listing("1984 Porsche 911 $30,000"))["status"],"excluded_price")
+        self.assertEqual(classify(listing("1984 Porsche 911 $36,000"))["status"],"excluded_price")
     def test_later_model(self):
         self.assertEqual(classify(listing("1999 Porsche 911 $12,000"))["status"],"excluded_year")
     def test_parts(self):

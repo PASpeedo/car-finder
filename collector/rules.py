@@ -3,7 +3,7 @@ import re
 from statistics import median
 from urllib.parse import urlparse
 
-MODEL = re.compile(r"\b(?:911|930|964|993|carrera|targa)\b", re.I)
+MODEL = re.compile(r"\b(?:(?:911|930|964|993)[a-z]{0,3}|carrera|targa)\b", re.I)
 AUTO_CUE = re.compile(r"\b(?:911|930|964|993)\b.{0,25}\b(?:sc|coupe|targa|carrera|turbo|air.cooled|convertible)\b|\b(?:sc|coupe|targa|carrera|turbo)\b.{0,25}\b(?:911|930|964|993)\b",re.I)
 PORSCHE = re.compile(r"\b(?:porsche|porshe|porche|porsch)\b", re.I)
 PARTS = re.compile(r"\b(?:parts? only|parting out|diecast|scale model|poster|engine only|wheels? only|transmission only|toy|repair manual)\b", re.I)
@@ -15,7 +15,7 @@ DRIVER = re.compile(r"\b(?:runs and drives|running and driving|daily driver|star
 YEAR = re.compile(r"\b(19(?:6[5-9]|[7-9]\d))\b")
 PRICE = re.compile(r"(?:\$|USD\s*)(\d{1,3}(?:,\d{3})+|\d{4,6})(?!\d)",re.I)
 MODEL_YEAR = (1965, 1997)
-MAX_PRICE = 20000
+MAX_PRICE = 35000  # owner raised from $20k on 2026-12-06; over $20k is flagged as a stretch
 
 def year_from(text):
     m=YEAR.search(text)
@@ -56,6 +56,7 @@ def classify(item):
     elif not PORSCHE.search(text):
         flags.append("Porsche make inferred; verify photos")
     if price is None:flags.append("price not in email")
+    elif int(price)>20000:flags.append("over $20k (stretch budget)")
     if year is None:flags.append("year not in email")
     if URGENCY.search(text):flags.append("urgency wording")
     if PROJECT.search(text):flags.append("project car")

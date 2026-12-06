@@ -11,7 +11,7 @@ from urllib import request, parse, error
 
 STATE=Path("telegram_state.json")
 FEED=Path("deals.json")
-P911=re.compile(r"\b(?:porsche|porshe|porche)\b.{0,45}\b(?:911|930|964|993|carrera|targa|turbo)\b|\b(?:911|930|964|993)\b.{0,45}\b(?:porsche|porshe|porche)\b", re.I)
+P911=re.compile(r"\b(?:porsche|porshe|porche)\b.{0,45}\b(?:(?:911|930|964|993)[a-z]{0,3}|carrera|targa|turbo)\b|\b(?:911|930|964|993)[a-z]{0,3}\b.{0,45}\b(?:porsche|porshe|porche)\b", re.I)
 URGENT=re.compile(r"must sell|need gone|moving|relocating|estate sale|quick sale|no time to finish|\bobo\b",re.I)
 RISK=re.compile(r"no title|lost title|salvage|flood|wire transfer|deposit to hold",re.I)
 
@@ -98,18 +98,21 @@ def chat_for(token,state):
     return None
 
 def qualifies(x):
-    """Exceptional alert policy: no automatic ungrounded valuation."""
-    if x.get("status")!="review" or x.get("seller_type")!="owner_category":return False
+    """Alert on any likely private-party 1965-1997 911 at or under $35k.
+
+    Urgency wording and the /cto/ URL path are bonus signals, not gates:
+    newer Craigslist links carry no category, and most good cars never
+    say "must sell". Unknown year/price still alerts, labeled as unknown.
+    """
+    if x.get("status")!="review" or x.get("seller_type")=="dealer":return False
     title=str(x.get("title") or "")
     if not P911.search(title) or RISK.search(title):return False
+    year,price=x.get("year"),x.get("price")
     try:
-        year=int(x.get("year"))
-        price=int(x.get("price"))
+        if year is not None and not 1965<=int(year)<=1997:return False
+        if price is not None and not 0<int(price)<=35000:return False
     except (TypeError,ValueError):return False
-    if not 1965<=year<=1997 or not 0<price<=20000:return False
-    # No market-data confidence yet; use stringent evidence of urgency only.
-    # Project cars allowed, but never claim they are good deals from the email.
-    return bool(URGENT.search(title))
+    return True
 
 def main():
     token=os.getenv("TELEGRAM_BOT_TOKEN","").strip()

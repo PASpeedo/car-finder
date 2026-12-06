@@ -41,3 +41,22 @@ class EmailParsingTests(unittest.TestCase):
         self.assertEqual(classify(x[0])["status"],"excluded_dealer")
 
 if __name__=="__main__":unittest.main()
+
+
+class NewStyleLinkTests(unittest.TestCase):
+    """Craigslist now also uses /view/d/<slug>/<id> links with no .html."""
+    def test_view_link_accepted(self):
+        from craigslist_email import clean_url
+        u="https://www.craigslist.org/view/d/seattle-1977-porsche-911s-targa-classic/f7G2mCcgT5qVsv5khyEJJx?utm=x"
+        self.assertEqual(clean_url(u),"https://www.craigslist.org/view/d/seattle-1977-porsche-911s-targa-classic/f7G2mCcgT5qVsv5khyEJJx")
+    def test_non_listing_rejected(self):
+        from craigslist_email import clean_url
+        for u in ["https://www.craigslist.org/about/help","https://accounts.craigslist.org/login","https://images.craigslist.org/view/d/x/abcdefgh12"]:
+            self.assertIsNone(clean_url(u))
+    def test_view_link_email_parsed(self):
+        from craigslist_email import parse_email
+        raw=(b"From: alerts@craigslist.org\r\nSubject: porsche 911\r\nContent-Type: text/html\r\n\r\n"
+             b'<a href="https://www.craigslist.org/view/d/tucson-1979-porsche-911sc/A1b2C3d4E5f6G7h8">1979 Porsche 911SC $18,500</a>')
+        rows=parse_email(raw)
+        self.assertEqual(len(rows),1)
+        self.assertIn("911SC",rows[0]["title"])

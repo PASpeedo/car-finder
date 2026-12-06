@@ -10,7 +10,7 @@ from urllib.parse import urlparse, urlunparse
 OUTPUT=Path("deals.json")
 LIMIT=1000
 CL_URL=re.compile(r'https?://(?:[a-z0-9-]+\.)?craigslist\.org/[^\s<>\"\'\)]+',re.I)
-P911=re.compile(r'\b(?:porsche|porshe|porche)\b.{0,45}\b(?:911|930|964|993|carrera|targa|turbo)\b|\b(?:911|930|964|993)\b.{0,45}\b(?:porsche|porshe|porche)\b',re.I)
+P911=re.compile(r'\b(?:porsche|porshe|porche)\b.{0,45}\b(?:(?:911|930|964|993)[a-z]{0,3}|carrera|targa|turbo)\b|\b(?:911|930|964|993)[a-z]{0,3}\b.{0,45}\b(?:porsche|porshe|porche)\b',re.I)
 YEAR=re.compile(r'\b(?:19[6-9]\d)\b')
 PRICE=re.compile(r'(?:\$|USD\s*)(\d{1,3}(?:,\d{3})+|\d{4,6})(?!\d)',re.I)
 DEALER=re.compile(r'\b(?:dealer(?:ship)?|dealer\s+fees?|we\s+finance|financing\s+available|buy\s+here\s+pay\s+here|doc\s+fee|stock\s*#|stock\s+number|trade[- ]?ins?\s+welcome|carfax\s+dealer)\b',re.I)
@@ -46,9 +46,17 @@ def clean_url(raw):
     raw=html.unescape(raw).rstrip(".,;!'\"")
     try:
         p=urlparse(raw)
-        if p.scheme not in ("https","http") or not (p.hostname or "").endswith(".craigslist.org"):return None
-        if not re.search(r'/\d{8,}\.html$',p.path):return None
-        return urlunparse(("https",p.netloc.lower(),p.path,"","",""))
+        if p.scheme not in ("https","http") or not ((p.hostname or "").endswith(".craigslist.org") or p.hostname=="craigslist.org"):return None
+        host=(p.hostname or "").lower()
+        if host=="images.craigslist.org":return None
+        # Classic format: .../cto/d/city-title/7890123456.html
+        if re.search(r'/\d{8,}\.html$',p.path):
+            return urlunparse(("https",p.netloc.lower(),p.path,"","",""))
+        # Newer format: https://www.craigslist.org/view/d/city-title/f7G2mCcgT5qVsv5khyEJJx
+        m=re.match(r'^/view/d/[a-z0-9-]+/([A-Za-z0-9]{8,})/?$',p.path)
+        if m:
+            return urlunparse(("https",p.netloc.lower(),p.path.rstrip("/"),"","",""))
+        return None
     except (ValueError,TypeError):return None
 def decode_text(msg):
     parts=[]
@@ -112,7 +120,7 @@ def main():
     html_anchor_count=0
     html_email_count=0
     sender_verified_count=0
-    shape_count={'listing_id_html':0,'html_links_other':0,'owner_category':0,'dealer_category':0,'non_listing':0}
+    shape_count={'listing_id_html':0,'view_listing':0,'html_links_other':0,'owner_category':0,'dealer_category':0,'non_listing':0}
     with imaplib.IMAP4_SSL(host,993,timeout=30) as imap:
         imap.login(user,pwd)
         status,_=imap.select("INBOX",readonly=True)
@@ -138,6 +146,8 @@ def main():
                             path=parsed_url.path.lower()
                             if path.endswith(".html") and re.search("[0-9]{8,}",path):
                                 shape_count["listing_id_html"]+=1
+                            elif path.startswith("/view/d/"):
+                                shape_count["view_listing"]+=1
                             elif ".html" in path:
                                 shape_count["html_links_other"]+=1
                             else:

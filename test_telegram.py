@@ -28,3 +28,23 @@ class PersistedChatTests(unittest.TestCase):
         token="test-token"
         self.assertNotEqual(protect_chat(token,"123456"),protect_chat(token,"123456"))
 if __name__=="__main__":unittest.main()
+
+
+class LooserAlertTests(unittest.TestCase):
+    def test_plain_private_911_alerts_without_urgency(self):
+        from telegram_notify import qualifies
+        self.assertTrue(qualifies({"status":"review","seller_type":"unknown","title":"1979 Porsche 911SC coupe","year":1979,"price":18500}))
+    def test_unknown_price_still_alerts(self):
+        from telegram_notify import qualifies
+        self.assertTrue(qualifies({"status":"review","seller_type":"unknown","title":"Porsche 911 Targa project","year":None,"price":None}))
+    def test_over_budget_and_dealer_blocked(self):
+        from telegram_notify import qualifies
+        self.assertFalse(qualifies({"status":"review","title":"1984 Porsche 911 Carrera","year":1984,"price":45000}))
+        self.assertFalse(qualifies({"status":"review","seller_type":"dealer","title":"1984 Porsche 911 Carrera","year":1984,"price":15000}))
+
+
+class StretchBudgetTests(unittest.TestCase):
+    def test_up_to_35k_alerts(self):
+        from telegram_notify import qualifies
+        self.assertTrue(qualifies({"status":"review","title":"1981 Porsche 911SC","year":1981,"price":34500}))
+        self.assertFalse(qualifies({"status":"review","title":"1981 Porsche 911SC","year":1981,"price":36000}))
