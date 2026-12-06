@@ -1,7 +1,7 @@
 import unittest
 from collector.rules import classify, assess_comparables
 
-def listing(title,url="https://sfbay.craigslist.org/sfc/cto/d/san-francisco-porsche-911/7890123456.html"):
+def listing(title,url="https://sfbay.craigslist.org/sfc/cto/d/san-francisco-classic-car/7890123456.html"):
     return {"title":title,"url":url,"description":"","source":"craigslist-email"}
 
 class RulesTests(unittest.TestCase):
@@ -44,3 +44,21 @@ class RulesTests(unittest.TestCase):
         self.assertEqual(r["discount_pct"],67.3)
 
 if __name__=="__main__":unittest.main()
+
+
+class CleanupTests(unittest.TestCase):
+    def test_wanted_ads_excluded(self):
+        from rules import classify
+        self.assertEqual(classify({"title":"Want to buy non running Porsche 911","url":"https://www.craigslist.org/view/d/tucson-want-to-buy-non-running-porsche/5CCZ8P2kHZcTho99JhBFjw"})["status"],"excluded_wanted_ad")
+        self.assertEqual(classify({"title":"Porsche carrera","url":"https://www.craigslist.org/view/d/tacoma-wanted-porsche-911/xkcuSVgBDfMUvoHcF2ZHHg"})["status"],"excluded_wanted_ad")
+    def test_914_targa_excluded(self):
+        from rules import classify
+        self.assertEqual(classify({"title":"1973 Porsche 914 2.0 Litre, 5 Speed Targa","url":"https://www.craigslist.org/view/d/ogden-1973-porsche-litre-speed-targa/kz58hEVxXuZfx4RGacFzJw"})["status"],"excluded_other_model")
+    def test_real_911_kept(self):
+        from rules import classify
+        self.assertEqual(classify({"title":"1977 Porsche 911S Targa Classic","url":"https://www.craigslist.org/view/d/seattle-1977-porsche-911s-targa-classic/f7G2mCcgT5qVsv5khyEJJx"})["status"],"review")
+    def test_same_car_different_codes_same_key(self):
+        from rules import listing_key
+        a=listing_key("https://www.craigslist.org/view/d/seattle-1977-porsche-911s-targa-classic/f7G2mCcgT5qVsv5khyEJJx")
+        b=listing_key("https://www.craigslist.org/view/d/seattle-1977-porsche-911s-targa-classic/kDUQXVMTjuRcRStiu4jnij")
+        self.assertEqual(a,b)

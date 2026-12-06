@@ -85,7 +85,10 @@ def parse_email(raw):
             if not key:continue
             # Email anchor text often contains listing title; subject is search name.
             title=html.unescape(re.sub(r'\s+',' ',re.sub(r'<[^>]*>',' ',title))).strip()[:200]
-            if not title:title=subject[:160]
+            if not title or re.match(r"^\(\d+ new results?\)",title):
+                from rules import slug_words as _sw
+                words=_sw(key)
+                title=words[:160] if words else subject[:160]
             valid_photo=clean_photo(photo)
             if key not in results:
                 results[key]={"url":key,"title":title,"source":"craigslist-email","first_seen":datetime.now(timezone.utc).isoformat()}
@@ -94,7 +97,7 @@ def parse_email(raw):
             if valid_photo and not results[key].get("image_url"):
                 results[key]["image_url"]=valid_photo
     return list(results.values())
-from rules import classify as classify_rule, assess_comparables
+from rules import classify as classify_rule, assess_comparables, listing_key, slug_words
 
 def classify(row):
     return classify_rule(row)
@@ -113,7 +116,7 @@ def main():
     if not user or not pwd:
         print("ERROR: Craigslist Gmail secrets are missing; scanning cannot run.")
         return 2
-    items={x["url"]:x for x in load() if isinstance(x,dict) and x.get("url")}
+    items={listing_key(x["url"]):x for x in load() if isinstance(x,dict) and x.get("url")}
     scanned_emails=0
     extracted_links=0
     raw_craigslist_urls=0
@@ -164,7 +167,7 @@ def main():
                 candidates=parse_email(blob[1])
                 extracted_links+=len(candidates)
                 for candidate in candidates:
-                    old=items.get(candidate["url"])
+                    old=items.get(listing_key(candidate["url"]))
                     fresh=classify(candidate)
                     if old:
                         # New Craigslist email may change price or reveal better title.
@@ -188,9 +191,9 @@ def main():
                         revised["first_seen"]=original_seen
                         revised["price_history"]=saved_history
                         revised["price_dropped"]=was_drop
-                        items[candidate["url"]]=revised
+                        items[listing_key(candidate["url"])]=revised
                         continue
-                    items[candidate["url"]]=fresh
+                    items[listing_key(candidate["url"])]=fresh
         imap.logout()
     data=list(items.values())[-LIMIT:]
     try:

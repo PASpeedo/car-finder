@@ -8,6 +8,8 @@ import hashlib, hmac, json, os, re, sys
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib import request, parse, error
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from rules import listing_key, OTHER_MODEL, NINE11, WANTED
 
 STATE=Path("telegram_state.json")
 FEED=Path("deals.json")
@@ -106,7 +108,8 @@ def qualifies(x):
     """
     if x.get("status")!="review" or x.get("seller_type")=="dealer":return False
     title=str(x.get("title") or "")
-    if not P911.search(title) or RISK.search(title):return False
+    if not P911.search(title) or RISK.search(title) or WANTED.search(title):return False
+    if OTHER_MODEL.search(title) and not NINE11.search(title):return False
     year,price=x.get("year"),x.get("price")
     try:
         if year is not None and not 1965<=int(year)<=1997:return False
@@ -157,21 +160,26 @@ def main():
         state["last_gap_warned_scan"]=current_scan
         save(STATE,state)
         print("Telegram: reported substantial scheduler interruption (hours)",round(gap/60,1))
-    sent=set(state.get("notified",[]))
-    pending=[x for x in read(FEED,[]) if isinstance(x,dict) and x.get("url") and x["url"] not in sent and qualifies(x)]
+    sent={listing_key(u) for u in state.get("notified",[])}
+    pending,seen=[],set()
+    for x in read(FEED,[]):
+        if not (isinstance(x,dict) and x.get("url")):continue
+        k=listing_key(x["url"])
+        if k in sent or k in seen or not qualifies(x):continue
+        seen.add(k);pending.append(x)
     pending.sort(key=lambda x:x.get("first_seen",""))
     for x in pending[:4]:
         price="$"+format(int(x["price"]),",") if x.get("price") is not None else "Not shown in email"
         message="\n".join([
-            "🏁 Motivated-seller 911 candidate — NOT an appraised deal",
+            "🏁 Possible 911. Not appraised, not verified.",
             str(x.get("title","Porsche"))[:150],
             "Asking: "+price,
-            "Seller and condition: unverified",
-            "Market value: not yet verified",
+            "Check first: "+(", ".join(f for f in x.get("flags",[]) if f!="seller identity unverified") or "nothing flagged in the email"),
+            "Seller: unverified private party",
             str(x["url"])
         ])
         telegram(token,"sendMessage",{"chat_id":chat,"text":message,"disable_web_page_preview":"true"})
-        sent.add(x["url"])
+        sent.add(listing_key(x["url"]))
         state["notified"]=list(sent)[-3000:]
         save(STATE,state)
     print("Telegram:",len(pending),"eligible unsent candidates;",min(4,len(pending)),"new alerts delivered.")

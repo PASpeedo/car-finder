@@ -14,7 +14,25 @@ RISK = re.compile(r"\b(?:no title|lost title|salvage|flood|wire transfer|deposit
 DRIVER = re.compile(r"\b(?:runs and drives|running and driving|daily driver|starts and drives|drives great)\b", re.I)
 YEAR = re.compile(r"\b(19(?:6[5-9]|[7-9]\d))\b")
 PRICE = re.compile(r"(?:\$|USD\s*)(\d{1,3}(?:,\d{3})+|\d{4,6})(?!\d)",re.I)
+WANTED = re.compile(r"\b(?:wanted|want(?:ing)? to buy|wtb|looking for|in search of|iso)\b", re.I)
+# Other Porsche/VW models that share words like "Targa" or "Turbo" with 911 ads.
+OTHER_MODEL = re.compile(r"\b(?:914|912|924|944|928|968|356|boxster|cayman|cayenne|macan|panamera|beetle|bug|bus|vanagon)\b", re.I)
+NINE11 = re.compile(r"\b(?:911|930|964|993)[a-z]{0,3}\b|\b(?:carrera|sc)\b", re.I)
 MODEL_YEAR = (1965, 1997)
+
+def listing_key(url):
+    """Same car, same key. Craigslist gives one listing a different link code in each email."""
+    from urllib.parse import urlparse as _u
+    p=_u(str(url or ""))
+    m=re.match(r"^/view/d/([a-z0-9-]+)/[A-Za-z0-9]+/?$",p.path)
+    return "cl:"+m.group(1).lower() if m else str(url or "")
+
+def slug_words(url):
+    """Readable words from a Craigslist link, e.g. 'portland 1988 porsche 944 turbo'."""
+    from urllib.parse import urlparse as _u
+    p=_u(str(url or "")).path
+    m=re.match(r"^/view/d/([a-z0-9-]+)/",p) or re.search(r"/d/([a-z0-9-]+)/\d+\.html$",p)
+    return m.group(1).replace("-"," ") if m else ""
 MAX_PRICE = 35000  # owner raised from $20k on 2026-12-06; over $20k is flagged as a stretch
 
 def year_from(text):
@@ -30,8 +48,8 @@ def classify(item):
     x=dict(item)
     title=str(x.get("title") or "")
     description=str(x.get("description") or "")
-    text=(title+" "+description).strip()
     url=str(x.get("url") or "")
+    text=(title+" "+description+" "+slug_words(url)).strip()
     path=urlparse(url).path.lower()
     flags=[]
     year=x.get("year")
@@ -41,6 +59,10 @@ def classify(item):
     x.update(year=year,price=price,score=0,flags=flags,source_confidence="email_only")
     if "/ctd/" in path or DEALER.search(text) or x.get("seller_type")=="dealer":
         x.update(status="excluded_dealer",seller_type="dealer");return x
+    if WANTED.search(title) or WANTED.search(slug_words(url)):
+        x["status"]="excluded_wanted_ad";return x
+    if OTHER_MODEL.search(title+" "+slug_words(url)) and not NINE11.search(title+" "+slug_words(url)):
+        x["status"]="excluded_other_model";return x
     if PARTS.search(title):
         x["status"]="excluded_parts";return x
     if year is not None and not MODEL_YEAR[0]<=int(year)<=MODEL_YEAR[1]:
