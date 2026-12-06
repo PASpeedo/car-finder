@@ -263,6 +263,8 @@
       "comps": 0,
       "median_sold_price": null,
       "discount_pct": null
-    }
+    },
+    "price_history": [],
+    "price_dropped": false
   }
 ]
