@@ -266,5 +266,25 @@
     },
     "price_history": [],
     "price_dropped": false
+  },
+  {
+    "url": "https://www.craigslist.org/view/d/sierra-madre-cah-classic-cars-running/vTsKryUDScdEzSXzrtjmt4",
+    "title": "CA$H 4 Classic Cars!! RUNNING OR NOT!! Finder Fees!",
+    "source": "craigslist-email",
+    "first_seen": "2026-12-08T16:56:00.304297+00:00",
+    "email_date": "2026-12-08T16:55:04+00:00",
+    "image_url": "https://images.craigslist.org/01515_4usWLbUPqA8_0js09O_300x300.jpg",
+    "year": null,
+    "price": null,
+    "score": 0,
+    "flags": [],
+    "source_confidence": "email_only",
+    "status": "excluded_not_porsche",
+    "market_assessment": {
+      "status": "insufficient_vehicle_match",
+      "comps": 0,
+      "median_sold_price": null,
+      "discount_pct": null
+    }
   }
 ]
