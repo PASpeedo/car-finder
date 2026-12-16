@@ -1,7 +1,7 @@
 {
-  "last_checked_utc": "2026-12-16T18:41:55.880317+00:00",
-  "previous_checked_utc": "2026-12-16T18:31:51.722743+00:00",
-  "gap_minutes_since_previous": 10.1,
+  "last_checked_utc": "2026-12-16T18:42:09.684914+00:00",
+  "previous_checked_utc": "2026-12-16T18:41:55.880317+00:00",
+  "gap_minutes_since_previous": 0.2,
   "records": 13,
   "emails_scanned": 31,
   "candidate_links_extracted": 93,
