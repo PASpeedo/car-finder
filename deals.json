@@ -288,5 +288,25 @@
     },
     "price_history": [],
     "price_dropped": false
+  },
+  {
+    "url": "https://www.craigslist.org/view/d/davis-1981-porsche-924-turbo/aCf2vjTgkQJeuwn6LdJT6D",
+    "title": "davis 1981 porsche 924 turbo",
+    "source": "craigslist-email",
+    "first_seen": "2026-12-18T23:30:28.165544+00:00",
+    "email_date": "2026-12-18T23:29:27+00:00",
+    "image_url": "https://images.craigslist.org/00E0E_jgoVl7oyc9r_0CI0lN_300x300.jpg",
+    "year": 1981,
+    "price": null,
+    "score": 0,
+    "flags": [],
+    "source_confidence": "email_only",
+    "status": "excluded_other_model",
+    "market_assessment": {
+      "status": "insufficient_vehicle_match",
+      "comps": 0,
+      "median_sold_price": null,
+      "discount_pct": null
+    }
   }
 ]
