@@ -310,5 +310,25 @@
     },
     "price_history": [],
     "price_dropped": false
+  },
+  {
+    "url": "https://www.craigslist.org/view/d/larkspur-porsche/e4thhrseaQZQhFjccN9Smx",
+    "title": "Porsche 914, 1973",
+    "source": "craigslist-email",
+    "first_seen": "2026-12-20T18:43:26.775526+00:00",
+    "email_date": "2026-12-20T18:41:43+00:00",
+    "image_url": "https://images.craigslist.org/00n0n_etjoSsJ3R3Z_0t20CI_300x300.jpg",
+    "year": 1973,
+    "price": null,
+    "score": 0,
+    "flags": [],
+    "source_confidence": "email_only",
+    "status": "excluded_other_model",
+    "market_assessment": {
+      "status": "insufficient_vehicle_match",
+      "comps": 0,
+      "median_sold_price": null,
+      "discount_pct": null
+    }
   }
 ]
