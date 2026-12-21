@@ -332,5 +332,25 @@
     },
     "price_history": [],
     "price_dropped": false
+  },
+  {
+    "url": "https://www.craigslist.org/view/d/concord-1975-porsche-914-targa/eHCz9CwAL2nWdhAoS7BLBk",
+    "title": "1975 Porsche 914 Targa $3500.00",
+    "source": "craigslist-email",
+    "first_seen": "2026-12-21T13:02:07.851213+00:00",
+    "email_date": "2026-12-21T12:59:16+00:00",
+    "image_url": "https://images.craigslist.org/00l0l_atPvUOJyF1n_0kE0fu_300x300.jpg",
+    "year": 1975,
+    "price": 3500,
+    "score": 0,
+    "flags": [],
+    "source_confidence": "email_only",
+    "status": "excluded_other_model",
+    "market_assessment": {
+      "status": "insufficient_data",
+      "comps": 0,
+      "median_sold_price": null,
+      "discount_pct": null
+    }
   }
 ]
