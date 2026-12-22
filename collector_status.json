@@ -1,21 +1,21 @@
 {
-  "last_checked_utc": "2026-12-22T17:38:09.612026+00:00",
-  "previous_checked_utc": "2026-12-22T17:28:06.221645+00:00",
+  "last_checked_utc": "2026-12-22T17:48:13.982594+00:00",
+  "previous_checked_utc": "2026-12-22T17:38:09.612026+00:00",
   "gap_minutes_since_previous": 10.1,
-  "records": 16,
-  "emails_scanned": 35,
-  "candidate_links_extracted": 97,
-  "craigslist_urls_in_email_bodies": 726,
-  "html_anchor_links": 402,
-  "html_parts_seen": 35,
-  "verified_sender_messages": 35,
+  "records": 17,
+  "emails_scanned": 36,
+  "candidate_links_extracted": 98,
+  "craigslist_urls_in_email_bodies": 738,
+  "html_anchor_links": 410,
+  "html_parts_seen": 36,
+  "verified_sender_messages": 36,
   "url_shape_counts": {
     "listing_id_html": 0,
-    "view_listing": 388,
+    "view_listing": 392,
     "html_links_other": 0,
     "owner_category": 0,
     "dealer_category": 0,
-    "non_listing": 338
+    "non_listing": 346
   },
   "review_candidates": 1,
   "source": "Craigslist saved-search email"

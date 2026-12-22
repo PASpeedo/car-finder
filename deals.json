@@ -354,5 +354,25 @@
     },
     "price_history": [],
     "price_dropped": false
+  },
+  {
+    "url": "https://www.craigslist.org/view/d/napa-1975-porsche-914/oTZDf2rDdHJjDv1mifjAgv",
+    "title": "napa 1975 porsche 914",
+    "source": "craigslist-email",
+    "first_seen": "2026-12-22T17:48:13.952448+00:00",
+    "email_date": "2026-12-22T17:38:41+00:00",
+    "image_url": "https://images.craigslist.org/00L0L_kR1FJemQULb_0CI0t2_300x300.jpg",
+    "year": 1975,
+    "price": null,
+    "score": 0,
+    "flags": [],
+    "source_confidence": "email_only",
+    "status": "excluded_other_model",
+    "market_assessment": {
+      "status": "insufficient_vehicle_match",
+      "comps": 0,
+      "median_sold_price": null,
+      "discount_pct": null
+    }
   }
 ]
